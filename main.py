@@ -18,7 +18,7 @@ def show(remote, command, EPA):
         None
         """
     stdin, stdout, stderr = remote.exec_command(command)
-    result = stdout.read()
+    result = stdout.read().decode()
     i = 250
     if not EPA:
         try:
@@ -62,13 +62,13 @@ def main(router):
             pass
     except socket.gaierror:  # Exception if IP isn't found
         print("Device not identified on DNS")
-        exit()
+        sys.exit()
     except KeyError:  # Exception if IP not found in dictionary "siterouter"
         print("Device not found on critical db")
-        exit()
+        sys.exit()
     except UnboundLocalError:  # Exception if IP not found in database
         print("Device not found in database")
-        exit()
+        sys.exit()
 
     if siterouter["critical"] == "yes":  # create visual flag if critical site
         for i in range(0, 5):
@@ -92,18 +92,18 @@ def main(router):
 
     except paramiko.AuthenticationException:
         print("Authentication failed")
-        exit()
+        sys.exit()
 
     except socket.error:
         print(siterouter['routerID'])
         print(siterouter['location'])
         print("Unable to connect to device")
         print("Call OOBM:{}".format(siterouter["OOBM"]))
-        exit()
+        sys.exit()
 
     else:
         stdin, stdout, stderr = remote.exec_command("sh ver | i uptime")
-        print(stdout.read())
+        print(stdout.read().decode)
 
     finally:
         remote.close()
@@ -113,7 +113,7 @@ def main(router):
             remote.connect(hostname=ip, port=22, username=user, password=password, timeout=10)
         except paramiko.AuthenticationException:
             print("Authentication failed")
-            exit()
+            sys.exit()
         else:
             show(remote, commands[i], EPA)
         remote.close()
@@ -124,9 +124,9 @@ if __name__ == '__main__':
         Entry point of the script. Checks the Python interpreter version and calls the main function.
     """
     try:
-        assert sys.version_info[0] < 3
+        assert sys.version_info[0] > 3
     except AssertionError:
-        print("Incorrect interpreter being run. Please use Python 2.x")
-        exit()
+        print("Incorrect interpreter being run. Please use Python 3.x")
+        sys.exit()
     main(sys.argv)
 
